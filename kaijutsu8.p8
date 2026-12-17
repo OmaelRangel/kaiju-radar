@@ -1,0 +1,1148 @@
+pico-8 cartridge // http://www.pico-8.com
+version 29
+__lua__
+--init & phases
+--[[
+todo:
++die obj
++new mat
++move2slot
++move2pool
+-move2grid
+
+-phintro
+-ph1 panel
+□touch and hit zones
+]]
+printh"---------"
+phases=split"tURN START,rEINFORCEMENTS ROLL,rOLL ACTION DICE,aSSIGN ACTION DICE,rESOLVE ACTIONS,fRONTLINE CHARGE,nEIGHBOURS ATTACKS,tROOPS MOBILIZATION,eND OF TURN"
+phases[0]="pRESS ❎ TO START "
+function set_phase(n)
+	if(n==phn)return nil
+	phn,⧗,upd,drw=n,0,
+								upd_phs[n],drw_phs[n]
+	phase=phases[n]
+	return n
+end
+function next_phase()
+ local phnn=phn+1
+ if(phnn==10)phnn=1--loop
+-- if(phnn==1 and #◆pool<4)phnn=2
+-- if(phnn==2 and #◆pool<4)phnn=2
+ if(phnn==1)tcx=-49
+-- if(phnn==2)--tcx=0
+-- if(phnn==3)tcx=0
+ if(phnn==4)tcx=0
+-- if(phnn==5)tcx=0
+ if(phnn==6)tcx=48
+ if(phnn==7)tcx=0
+	if(set_phase(phnn))printh("##new phase:"..phn)
+	return phnn
+end-----------------------------
+function _init()
+	⧗,menusel=0,0
+ cx,cy,pingx,pingy,
+  ping⧗=-128,0,0,0--@radar & cam
+	phn,upd,drw=-1,upd_intro,drw_intro
+--	phn,upd,drw=0,upd_phs[0],drw_phs[0]
+	phase="start of the game"
+						m_◆(-16,-16,11,1)
+						m_◆(132,-16,11,2)
+						m_◆(200,132,11,3)
+-- tcx=0
+--	set_phase(0)
+end
+function _update60()
+	⧗+=.03125--1/32
+	if not pause	then
+
+	end
+	for s in all(█s)do s:upd()end
+	if(upd)upd()
+	if(btnp(⬆️))shk=.3
+-- [[
+	 if btnp(🅾️)then
+	  --◆s[#◆s]:toslot(rnd(9)\1+1)
+	  ◆s[rnd(#◆s)\1+1]:togrid(rnd(12)\1)
+	 end--]]
+end
+function _draw()
+ cls(1)
+	bg_radar()--with bgcors	for blips
+	bg_grid()
+	runcorsbg()
+
+ if(drw)drw()
+ label("kaijutsu⁘phase-"..phn,2,1) 
+ printo(sub(phase,1,⧗*4),3,13,2,1)	
+ label("        ◀dICE pOOL",1,120) 
+	for s in all(█s)do s:drw()end
+ for s in all(◆s)do s:drw()end
+ --godzilla:
+ if(rnd()<.25)spr(160+(phn%4)*2,30,20+sin(⧗/4),2,2)
+
+	runcors()
+ if tcx then--move camera smoothly
+  if abs(cx-tcx)<.5 then
+   cx=tcx tcx=nil
+  else
+   cx=cx+(tcx-cx)*.0625
+  end
+ end
+ if shk then--screen shake
+  if shk>.25 then
+			shk*=.875
+   camera(cx+rnd(2)-1,shk%3-1.25)
+  else
+   shk=nil
+  end
+ else
+  camera(cx,0)
+ end
+	pal(15,128,1)
+end
+
+---recycle bin-------------------
+
+
+
+ 	--[[add(_cors,
+ 	 cocreate(function()
+ 			for i=1,16 do 
+ 			 --printh(⧗)
+ 			 ticks+=1
+ 			 yield()
+ 			end
+		end))--]]
+-->8
+--updates
+upd_phs={[0]=function()--upd_ph0
+ if ⧗>1 and btnp(❎) then
+ 	panel⬅️:ded()panel⬅️=nil
+ 	for ◆ in all(◆s)do ◆:topool() end
+ 	next_phase()
+ end
+ if(btnp(⬆️))menusel-=1
+ if(btnp(⬇️))menusel+=1
+ menusel=mid(0,menusel,#◆pool)
+end,function()-----------upd_ph1
+ if not panel⬅️ then
+  panel⬅️=m_panel("pICK 3",
+  function(s)
+			local ⬅️,⬆️	=s.⬅️,s.⬆️
+		 if #◆pool<1 then
+		 	?sub("0 DICE LEFT\nSKIPPING\nPHASE.",0,⧗>2and(⧗-2)*16or 0),⬅️-3,⬆️,2
+		 else
+		 	?sub("tHIS ARE\nYOUR DICE:",0,⧗*16),⬅️-3,⬆️,2
+		 end
+		end,-47,2,47,100)
+	end
+ if ⧗==1 and not panel⬅️2 then
+  panel⬅️2=m_panel("cHOSEN",
+  function(s)
+			local uix,uiy,uiw,uih
+									=s.⬅️,s.⬆️,s.w,s.h
+		end,-47,104,47,24)
+	end
+
+	if	#◆pool==3 then--1ST turn
+	 if ⧗==.25 then
+	  local i=0
+	 	for ◆ in all(◆pool)do
+	 	 i+=1
+	 		◆:move(s.⬅️-4,s.⬆️+i*13)
+	 	end
+	 elseif ⧗==2 then
+	  local i=0
+	 	for ◆ in all(◆pool)do
+	 	 i+=1
+	 		◆:move(s.⬅️-17+i*14,s.⬆️-2)
+	 	end
+	 elseif ⧗==3 then
+	 	for ◆ in all(◆pool)do 
+	 		add(◆hand,◆)
+	 		del(◆pool,◆)
+	 		◆:chst"rol"
+  		◆.tst=rnd(16)
+			end
+	 end
+	--pool==3 auto
+ else--manual
+ 	if ⧗>1 and btnp(❎)then
+	 	for ◆ in all(◆pool)do
+	 		◆.visible=nil
+	 		del(◆pool,◆)
+	 	end
+	  panel⬅️2:ded()panel⬅️2=nil
+	  next_phase()
+	 elseif #◆pool<1 and ⧗>5then
+			panel⬅️:ded()panel⬅️2=nil	 
+	  printh"auto skip"
+	  next_phase()
+	 	for ◆ in all(◆pool)do
+		 		◆.visible=nil
+		 end
+	 end
+	end	--pool==3
+end,function()-----------upd_ph2
+?#◆pool,1,1,8
+ if #◆pool<1 then
+  next_phase()
+ else
+	 if ⧗>1 and btnp(❎)then
+	  next_phase()
+	  panel⬅️:ded()panel⬅️=nil
+	 end
+ end
+
+end,function()-----------upd_ph3
+ if ⧗<=#◆hand then--por cada dado en mano
+		if ⧗==⧗\1 then--ir deteniendolos de 1 en 1 cada segundo
+			◆hand[⧗].r=rnd(6)\1+1
+			◆hand[⧗]:chst"idl"
+		end
+	else--after stopping dice
+	 if btnp(❎) then
+	 	panel⬅️2:ded()panel⬅️2=nil
+	  local i,slot =0,0
+	  for ◆ in all(◆hand) do
+	  	local r,c,slot,cel=◆.r,◆.c
+	   i+=1
+	   if r==1 then
+					if(c==9)cel=7
+					if(c==10)cel=10
+					if(c==11)cel=8
+					if(c==12)cel=4
+					if(c==0)cel=6
+ 			 ◆:togrid(cel)
+	   else
+	    if r==6 then
+	 	  	slot=8
+	    elseif r==5 then
+	 	  	slot=7
+	 	  elseif r==4 then
+	 	  	slot=4
+	 	  elseif r==3 then
+	 	   if ◆slots[1]then
+ 	 	   if ◆slots[2]then slot=3
+ 	 	   else slot=2
+ 	 	   end
+	 	   else
+	 	    slot=1
+	 	   end
+		   end
+					◆:toslot(i)		   
+		   if(slot)◆:toslot(slot)
+	  	end
+	  end
+	  next_phase()
+	 end
+	end
+
+ if ⧗==1  and not panel⬅️2 then
+  panel⬅️2=m_panel("rOLL",
+  function(s)
+			local uix,uiy,uiw,uih
+									=s.⬅️,s.⬆️,s.w,s.h
+		end,-47,104,47,24)
+	end 
+ if ⧗==1 then
+ 	for ◆ in all(◆hand)do
+ 		◆.visible=true
+ 	end
+ end
+ 
+end,function()-----------upd_ph4
+ if not panel➡️ then
+  panel➡️=m_panel("aCTIONS",
+  function(s)
+			local uix,uiy,uiw,uih,slotsvals
+									=s.⬅️,s.⬆️,s.w,s.h,split"3,3,3,4,2,2,5,6"
+		 for i=1,8 do
+		  local x,y=slotsx[i],slotsy[i]
+			 hex(x-4-cx*.125,y)
+			 pal(8,4)palt(0,nil)palt(14,true)
+			 pal(7,0)palt(13,true)
+			 spr(30+slotsvals[i]*2,x-cx*.125,y,2,2)
+			 pal()
+			 if(◆slots[i])◆slots[i]:drw()
+		 end
+			if(◆slots[1]and ◆slots[2]and ◆slots[3])pal(4,9)
+	 	printo("aTOMIC\nbREATH",uix+20,uiy-1,4)
+			pal()
+			if(◆slots[4])pal(4,9)
+	 	printo("mOVE",uix+28,uiy+27,4)
+	 	pal()
+	 	if(◆slots[5]and ◆slots[6])pal(4,9)
+	 	printo("tWIN\ncLAW",uix,uiy+43,4)
+	 	pal()
+	 	if(◆slots[7])pal(4,9)
+  	printo("tAIL",uix+28,uiy+68,4)
+  	pal()
+	 	if(◆slots[8])pal(4,9)
+  	printo("sPECIAL",uix,uiy+84,4)
+	 	pal()  	
+			spr(195,s.x+17,uiy+97,4,2)
+		 ?"rEADY?",uix+20,uiy+105,0
+			pal()
+  end,79,2,47,124)
+ end--NOT actions_panel
+
+ if(btnp(❎))next_phase()
+end,function()-----------upd_ph5
+ if ⧗>1 and btnp(❎) then
+  next_phase()
+ end	
+end,function()-----------upd_ph6
+ if not panel➡️2 then
+  panel➡️2=m_panel("mISION",
+  function(s)
+			local uix,uiy,uiw,uih
+									=s.⬅️,s.⬆️,s.w,s.h
+		end,128,2,47,112)
+	end
+ if ⧗>1 and btnp(❎) then
+  panel➡️2:ded()panel➡️2=nil 
+  next_phase()
+ end	
+end,function()-----------upd_ph7
+ if ⧗>1 and btnp(❎) then
+  next_phase()
+ end	
+end,function()-----------upd_ph8
+ if ⧗>1 and btnp(❎) then
+  next_phase()
+ end	
+end,function()-----------upd_ph9
+ if ⧗>1 and btnp(❎) then
+  for ◆ in all(◆s)do ◆:topool()end
+  panel➡️:ded()panel➡️=nil
+  next_phase()
+ end	
+end,function()----------upd_ph10
+	
+end
+}
+--------------------------------
+function upd_intro()
+ --phase="wELCOME, cOMMANDER"
+	if ⧗==1 then
+	 mainp=m_panel("kAIJUTSU",function(s)
+	 	local ⬅️,⬆️=s.⬅️,s.⬆️
+	 	pal()
+	 	spr(202,⬅️-4,⬆️+5,6,2)
+ 		label(sub("PRESS x TO BEGIN",1,t()*8),-98,100)
+			spr(195,s.x+30,⬆️+23,4,2)
+			?"start>",⬅️+26,⬆️+32,0
+  end,-94,30,60,50)
+	end
+	if btnp(❎)and ⧗>1then
+	 mainp:ded()
+	 tcx=-65
+	 set_phase(0)
+	 if not panel⬅️ then
+	  panel⬅️=m_panel("yOUR mISSION",
+	  function(s)
+				local ⬅️,⬆️=s.⬅️,s.⬆️
+				printo(sub("location:\nUWU PREFECTURE,\nJAPAN.\n\nobjective:\nDESTROY ALL\nREACTORS.\n\n                    \nyour weapons:                  \n\n\n\n\n          PRESS\n             ❎\n             TO",1,⧗*20),s.⬅️-4,s.⬆️-1,7)
+	 		spr(195,⬅️+27,⬆️+97,4,2)
+		 	?"start",⬅️+37,⬆️+105,0
+				if ⧗==6 then
+				 local i=0
+				 for ◆ in all(◆s) do
+				  ◆:move(⬅️+16*i,⬆️+58)
+				  i+=1
+				 end
+				end
+			end,-63,2,63,124)
+		end
+	end
+end
+-->8
+
+--stuff to draw and cors
+function drw_intro()
+	
+end
+drw_phs={[0]=function()--drw_ph0
+
+end,function()-----------drw_ph1
+end,function()-----------drw_ph2
+end,function()-----------drw_ph3
+end,function()-----------drw_ph4
+end,function()-----------drw_ph5
+	
+end,function()-----------drw_ph6
+	
+end,function()-----------drw_ph7
+	
+end,function()-----------drw_ph8
+	
+end,function()-----------drw_ph9
+	
+end,function()----------drw_ph10
+	
+end
+}
+function label(title,ex,ey,subtitle)
+ local eh,et=10,title
+ local ew=#et*4
+ line(ex+1,ey,ex+3+ew,ey,9)--brdr
+	line(ex+1,ey+eh,ex+3+ew,ey+eh,9)
+	line(ex,ey+1,ex,ey+eh-1,9)
+	line(ex+ew+4,ey+1,ex+ew+4,ey+eh-1,9)
+ printo(et,ex+3,ey+3,9,2)
+end
+function bg_radar()--local cx=0
+ local xx=89--39
+ for i=0,.125,1/128 do--radar
+  line(xx+cx*.5,69,
+      xx+cos(t()/32-i)*96+cx*.5,
+      69+sin(t()/32-i)*96,
+      i<.025and(i==0and 9or 4)or 2)
+ end
+ if ⧗%4==0 then
+  blipl=rnd(48+24)+24
+  blipx=xx+cos(t()/32-.0625)*blipl--+cx*.5--add +i to advance line
+  blipy=70+sin(t()/32-.0625)*blipl
+ 	add(_corsbg,
+ 	 cocreate(function()
+ 			for i=0,255,5 do
+			  circ(blipx+cx*.5,blipy,i/6,i>99 and 2 or (i<48 and 9 or 4))
+ 			 if(i>48)i+=1
+ 			 if(i>98)i+=2
+ 			 if(i>158)i+=4
+ 			 yield()
+ 			end
+ 			blipx,blipy,blipl=nil
+		end))--endcor
+ end
+--run
+	for i=.25,min(12,t()*4) do--bg
+		circ(xx+cx*.5,70,i*12+(shk and 2 or 0),2)
+		circ(xx+cx*.5,69,i*12+(shk and 2 or 0),3)
+	end--------------circ grid
+end
+function bg_grid()
+ --dotted border
+  fillp(0b1010010110100101.1)
+-- local ⧗64=⧗*64
+ local ⧗64=t()*128
+	rect(0,68,min(⧗64,78),70,3)
+	 rect(1,19,min(⧗64,77),
+	 									min(⧗64,119))
+ 	rect(3,21,min(⧗64,75),min(⧗64,117))
+	fillp()
+ --separation and content
+	for j=0,min(t()*4-2,4)do for i=0,3do
+	 local k=j*3+i
+		?"+",24*i+2,24*j+19,11--j==2and 3 or 11
+		local c=1
+		if(k==10)c=10
+		if(k==8)c=3
+		if(k==7)c=9
+		if(k==6)c=0
+		if(k==4)c=12
+		pal(0,c)pal(2,c)--pal(8,1)
+		palt(0,false)		palt(7,true)
+		palt(13,true) 	palt(14,true)
+		palt(8,true)
+		if(c!=1)spr(0,24*i+8,24*j+25,2,2)
+		pal()
+	end end----------grid
+end
+function hex(x,y)
+ pal()spr(192,x,y,3,2)
+end
+-------------------------display
+function printo(s,x1,y1,c,c2)
+	for i=-1,1do for j=-1,1do
+		?s,x1+i,y1+j,c2 or 0
+	end end
+	?s,x1,y1,c or 8
+end
+function printoc(s,y,c,c2)
+	printo(s,64-#s*2,y,c,c2)
+end
+
+----------------------coroutines
+_corsbg={}
+function runcorsbg()
+ for c in all(_corsbg) do
+  if costatus(c) != 'dead' then
+   coresume(c)
+  else
+   del(_corsbg,c)
+  end 
+ end
+end
+_cors={}
+function runcors()
+ for c in all(_cors) do
+  if costatus(c) != 'dead' then
+   coresume(c)
+  else
+   del(_cors,c)
+  end 
+ end
+end
+-->8
+--◆dice◆
+◆s={}
+◆pool={}
+◆hand={}
+◆slots={}--the action panel
+◆grid={[0]={}, {}, {},--STARTING:
+				    				{}, {}, {},--2 boats
+					    			{}, {}, {},
+			    					{}, {}, {}}--1 chopper
+function m_◆(x,y,c)
+	s=m_█(x,y,16,16)
+	s.r,s.c=rnd(4)\1+1,c or rnd{6,9,12,13}
+	s.move,s.unstick,--sets st:2mov and where, removes the dice from any table
+	s.toslot,s.topool, --movet to
+	s.togrid,s.topanel,--places
+	s.upd,s.drw=
+	function(s,x,y)------------move
+		s.x0,s.y0=s.x,s.y
+		s.x1,s.y1=x,y
+		s:chst"mov"
+	end,function(s)---------unstick
+  if s.slotn then
+   ◆slots[s.slotn]=nil
+   s.slotn=nil
+			del(◆slots,s)		   
+  end
+  if s.gridn then
+   del(◆grid[s.gridn],s)
+			--grid_cel_rearrange(s.gridn)
+   s.gridn=nil--just here
+  end
+		del(◆pool,s)		del(◆hand,s)	 
+	end,function(s,slot)-----toslot
+	 if(◆slots[slot])return false
+	 s:unstick()
+	 s.slotn=slot      --after move
+		s:move(slotsx[slot],slotsy[slot])
+	 pause=true return true
+	end,function(s)----------topool
+	 s:move(10*#◆pool,118)
+	 add(◆pool,s)
+	end,function(s,cel)------togrid
+		--missing validation
+		s:unstick()
+		s.gridn=cel
+		local i,j=cel%3,cel\3
+		local xx,yy=(s.r-1)%2,
+														(s.r-1)\2
+		printh("movetogrid cel:"..cel.." i:"..i.." j:"..j.." r="..s.r)
+		local x,y=24*i+1+xx*12,24*j+18+yy*12--this comes from bg_grid
+		s:move(x,y)
+	end,function(s,panel)---topanel
+		
+	end,function(s)-------------upd
+	 u_█(s)
+	 local st,tst,x,y,slot
+	 		=s.st,s.tst,s.x,s.y,s.slot
+	 if st=="mov" then
+	  if s.x1 then
+		  local dif=s.x1-s.x
+		 	if abs(dif)>1 then
+		 		s.x=s.x+dif/5
+		 	else
+		 	 s.x0,s.x,s.x1=s.x1,s.x1
+		 	end
+		 end
+	 	if s.y1 then
+		  dif=s.y1-s.y
+		 	if abs(dif)>1 then
+		 		s.y=s.y+dif/5
+		 	else
+		 	 s.y0,s.y,s.y1=s.y1,s.y1
+		 	end
+	 	end
+	 	--if it's where it should:
+	 	if s.x==s.x0 and s.y==s.y0 then
+	 	 if s.slotn then--doES:add(s.insert2,s)
+	 	 	◆slots[s.slotn]=s
+	 	 end
+	 	 if s.gridn then
+	 			add(◆grid[s.gridn],s)
+	 	 end
+	 	 s:chst"idl" pause=false
+	 	end
+	 -- end of st==mov
+	 elseif st=="rol"then
+   s.r=2--on 1 it changes color
+	 end--end st
+	end,function(s)-------------drw
+		if s.visible then
+		 local c,r,x,y,st,tst
+	 			=s.c,s.r,s.x,s.y,s.st,s.tst
+			pal()palt(14,true)palt(0,false)
+			if(c==0)pal(7,1)pal(13,0)
+			if(c==6)pal(7,5)pal(13,1)
+			if(c==7)pal(7,7)pal(13,13)
+			if(c==8)pal(7,8)pal(13,2)
+			if(c==9)pal(7,9)pal(13,4)
+			if(c==10)pal(7,10)pal(13,9)
+			if(c==11)pal(7,11)pal(13,3)
+			if(c==12)pal(7,12)pal(13,1 )
+			if(c==13)pal(7,13)pal(13,15)
+			if(c==14)pal(7,14)pal(13,2)
+			if r!=1
+			then
+				if(c==0)pal(8,7)
+				if(c==6)pal(8,6)
+				if(c==7)pal(8,0)
+				if(c==8)pal(8,0)
+				if(c==9)pal(8,2)
+				if(c==10)pal(8,1)
+				if(c==11)pal(8,2)
+				if(c==12)pal(8,0)
+				if(c==13)pal(8,11)
+				if(c==14)pal(8,1)
+			--else	pal(8,2)
+			end--if!=1
+			if st=="rol" then
+			 spr(128+(tst\4)%6*2,x,y,2,2)
+			else
+			 spr(30+r*2,x,y,2,2)
+			end
+			color(7)
+			local multi=how_many_in_cel(s.gridn,s.r)
+			if s.gridn and multi>1 then
+				printo("⁙"..multi,
+				 x+8,y+11,9,2)
+			end
+			--print(s.st,x,y+7)
+			pal()
+		end
+	end--draw
+	add(◆s,s) return s
+end
+
+function how_many_in_cel(cel,n)
+ local howmany=0
+	for ◆ in all(◆grid[cel]) do
+	 if(◆.r==n)howmany+=1
+	end
+	return howmany
+end
+
+--------------------------------
+-------------recycle-bin--------
+
+--[[function grid_cel_rearrange(cel)
+	printh("rearrenging cel:"..cel)
+ for ◆ in all(◆grid[cel]) do
+		◆:togrid(cel)
+ end
+end--]]
+
+-->8
+--ui panels⁘NO CREAR 2 A LA VEZ⁘
+panels={}
+slotsx={81,94,81,107,94,81,107,82}
+slotsy={15,23,30,45,64,71,86,102}
+function m_panel(title,drwfx,
+																	x,y,w,h)
+	s=m_█(x,y,w or 36,h or 42)
+	s.name,s.visible=""..title,nil
+	s.drw=function(s)--========drw=
+	 s.⬅️,s.⬆️=s.x-cx*.0625+2,10+s.y
+		if s.visible then
+			local uix,uiy,uiw,uih
+										=s.x,s.y,s.w-1,s.h-1
+
+			rectfill(uix-1,uiy-1,uix+uiw+1,uiy+uih+1,1)--background
+			rectfill(uix,uiy,uix+uiw,uiy+uih,0)--background
+			rect(uix,uiy,uix+uiw,uiy+uih,9)--brdr
+			rectfill(uix,uiy,uix+uiw,uiy+7,9)--title highlights
+			rectfill(uix,uiy-1,uix+uiw,uiy-1,4)--top line
+			local tmp=""
+			for i=1,#s.name do 
+			 tmp=tmp.."▮"
+			end
+			printo(tmp,uix+uiw\2-#s.name*2+1,uiy+2,0)
+			printo(s.name,uix+uiw\2-#s.name*2+1,uiy+2,9)
+			s:drwfx()
+			--?s.⬆️,s.⬅️,s.⬆️,7
+		end
+	end
+	s.ded=function(s)
+		_destroy_panel=s
+	 add(_cors,
+	  cocreate(function()
+				--pause=true
+				sfx(0)--off				
+				local x,y,w,h,c
+											=_destroy_panel.x,
+												_destroy_panel.y,
+												_destroy_panel.w,
+												_destroy_panel.h,2
+				for i=1,0,-.125 do
+				 fillp(∧)
+				 if(i>.5)c=4fillp(0b1010010110100101.1)
+					rectfill(x,y+h/2-h*i/2,
+					         x+w-1,y+h/2+h*i/2-1,c)
+					fillp()yield()
+				end
+				_destroy_panel.visible=true
+				_destroy_panel=nil	
+				--pause=nil
+			end))
+		del(panels,s)--esto sucede de inmediato, revisar race condition si hay bug
+		x_█(s)
+	end
+	s.drwfx=drwfx or function(s)
+		printo("❎",s.x+s.w/2-2,s.y+s.h/2,7)
+	end
+	if not _new_panel then
+		_new_panel=s
+	 add(_cors,
+	  cocreate(function()
+				pause=true sfx(1)--on
+				local x,y,w,h=_new_panel.x,
+																		_new_panel.y,
+																		_new_panel.w,
+																		_new_panel.h
+				for i=0,1,.2 do
+				 fillp()yield()
+				 fillp(…)
+				 if(i>.24)fillp(∧)
+				 if(i>.65)fillp(0b1010010110100101.1)
+					rectfill(x,y+h/2-h*i/2,x+w-1,y+h/2+h*i/2-1,9)--10?
+					fillp()--missing a fillp but cool vfx
+				end
+				_new_panel.visible=true
+				_new_panel=nil	
+				pause=nil
+			end))
+	 else s.visible=true--race condition fix
+	end
+	add(panels,s)return s
+end
+
+-------------------------------
+
+-->8
+
+-->8
+------------------------objs/fxs
+█s={}
+function m_█(x,y,w,h)
+--	srand(#█s)--randomize id
+ local r,id=-1,1--id 1 for 🐱
+ while r==-1 do--lento pero
+  r=rnd(32767)\1  --seguro
+	 for █ in all(█s)do
+	 	if r==█.id then break
+	 	else id=r end
+	 end
+ end
+ s={x=x,y=y,w=w or 8,h=h or 8,
+ 	id=id, x0=x, y0=y,sp=0,
+ 	dx=0, dy=0, ax=0, ay=0,
+ 	visible=true,
+ 	st="idl", tst=flr(rnd(16)),
+ 	name="???",
+ 	typ=0,	--flpx	--wgl,fir,brn
+ a2f1=0,a2f2=0,
+ a3f1=0,a3f2=0,
+ a4f1=0,a4f2=0,	
+ 	upd=u_█, drw=d_█, ded=x_█,
+ 	chst=function(s,_st)
+ 		if(_st!=s.st)s.st,s.tst=_st,0
+		end
+ }add(█s,s)return s 
+end
+function x_█(s)
+	printh("destroyed "..s.id..")"..s.name)
+	del(█s,s)
+end
+function u_█(s)
+	s.tst+=1
+	if s.wgl then
+		s.wgl-=1
+		if(s.wgl==0)s.wgl=nil
+	end
+	if s.trig then
+ 	s.trig-=1
+  if s.trig<0 then 
+  	if(not col🅾️(🐱,s,0))s.trig=nil
+  end
+	end
+ if s.fir then
+  if s.fir>0then s.fir-=1
+  else --fir==0 
+--	  m_puff(s.x,s.y-9)
+  	--if(s.firfx)s:firfx()
+  	if s.brn then-- ok->burn->ded
+				s:ded()
+  	else
+  	 s.brn=1
+  	end
+  	s.fir=nil
+  end
+ end	
+ --if s!=🐱 then
+		if s.dx then--if some impulse
+			s.x+=s.dx
+			s.dx*=.9
+			--m_puff(x,y)
+			if(s.dx<.1)s.dx=nil
+		end
+		if s.dy then
+				 
+			s.y+=s.dy
+			s.dy*=.9
+			if(s.dy<.1)s.dy=nil
+		end
+ --end--if !🐱
+	local frames,tst=12,s.tst
+ s.a2f1,s.a2f2,
+ s.a3f1,s.a3f2,
+ s.a4f1,s.a4f2=
+ tst\frames%2,(tst\(frames/2))%2,
+	tst\frames%3,(tst\(frames/2))%3,
+ tst\frames%4,(tst\(frames/2))%4 
+end
+----------------------------draw
+--------------------------------
+function d_█(s)
+	pal()
+	--fillp(▒)
+--	rectfill(s.x,s.y,s.x+s.w-1,s.y+s.h-1,3)
+--	?s.x,s.x,s.y-16
+--	?s.y,s.x,s.y-8
+end
+--------------------------------
+--------------------------------
+-----------------------------fxs
+░s={}
+function m_░(x,y,life,dx,dy,c)
+ local s={x=x,y=y,life=life,
+								 	dx=dx or 0,
+								 	dy=dy or 0,
+								 	rnd101=rnd(2)-1,
+								 	c=c or{15,7,6},ci=0,
+							 		drw=d_░,ded=x_░}
+	add(░s,s)return s
+end
+function x_░(s)
+	del(░s,s)
+end
+function d_░(s)
+	s.ci+=.125
+	if(s.life<0)s:ded()return
+	if(s.x)s.x+=s.dx 
+	if(s.y)s.y+=s.dy 
+	s.life-=1
+end
+function m_dust(x,y,dx,dy)
+	local s=m_░(x,y,15,dx,dy)
+	s.drw=function(s)
+		d_░(s)
+		if(s.dx)s.dx=0
+		if(s.dy)s.dy=0
+		pset(s.x,s.y,7+s.ci%2)
+	end
+end
+function m_puff(x,y)
+	local s=m_░(x,y,29)
+	s.drw=function(s)
+		d_░(s)
+		spr(112+s.ci,s.x+s.rnd101,
+															s.y+s.rnd101,1,1,
+															s.rnd101>0)
+	end 
+end
+function m_fire(x,y)
+	local s=m_░(x,y+3,29+rnd(95))
+	s.drw=function(s)
+		d_░(s)
+		pal()
+		if(⧗%2>1)pal(8,15)pal(15,2)
+		spr(160+(s.ci*2)%4,s.x+s.rnd101,
+															s.y+s.rnd101,1,1,
+															s.rnd101>0)pal()
+	end 
+end
+function m_points(x,y,txt,life)
+ local s=m_░(x,y,life or 45,0,-.3,{2})
+ s.txt=txt..""
+ s.drw,s.destroy=function(s)
+  if(#s.txt>3)s.dy*=-1.09
+ 	d_░(s)
+ 	printo(s.txt,s.x,s.y,(#s.txt>2 and ticks%15>7) and s.cnow or 6)
+ end,function(s)--destroy
+ 	del(points,s) x_fx(s)
+ end
+ add(points,s)return s
+end
+__gfx__
+ee000000000000eeee000000000000eeee000000000000eeee000000000000eeee000000000000eeee000000000000ee00000000000000007000000000000000
+e077777777777d0ee077777777777d0ee077777777777d0ee077777777777d0ee077777777777d0ee077777777777d0e00000000000000007000000000000000
+07777777777777d007777777777777d007777777778887d007777777777777d007777777777777d007778877788777d000000000000000000000000000000000
+07777777777777d007788877777777d007777777778887d007788877788877d007788877788877d007778877788777d000000000000000000000000000000000
+07777722277777d007788877777777d007777777778887d007788877788877d007788877788877d007777777777777d000000000000000000000000000000000
+07777288827777d007788877777777d007777788877777d007788877788877d007788877788877d007777777777777d000000000000000000000000000000000
+07772888882777d007777777777777d007777788877777d007777777777777d007777788877777d007778877788777d000000000000000007000000000000000
+07772888882777d007777777777777d007777788877777d007777777777777d007777788877777d007778877788777d000000000000000007000000000000000
+07772888882777d007777777788877d007888777777777d007788877788877d007777788877777d007777777777777d000000000000000000000000000000000
+07777288827777d007777777788877d007888777777777d007788877788877d007788877788877d007777777777777d000000000000000007000000000000000
+07777722277777d007777777788877d007888777777777d007788877788877d007788877788877d007778877788777d000000000000000007000000000000000
+07777777777777d007777777777777d007777777777777d007777777777777d007788877788877d007778877788777d000000000000000000000000000000000
+0d77777777777dd00d77777777777dd00d77777777777dd00d77777777777dd00d77777777777dd00777777777777dd000000000000000000000000000000000
+e0dddddddddddd0ee0dddddddddddd0ee0dddddddddddd0ee0dddddddddddd0ee0dddddddddddd0ee0dddddddddddd0e00000000000000000000000000000000
+ee0dddddddddd0eeee0dddddddddd0eeee0dddddddddd0eeee0dddddddddd0eeee0dddddddddd0eeee0dddddddddd0ee00000000000000007000000000000000
+eee0000000000eeeeee0000000000eeeeee0000000000eeeeee0000000000eeeeee0000000000eeeeee0000000000eee00000000000000007000000000000000
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000000000000
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000000000000
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000000000000
+eeee000000000eeeeeee000000000eeeeeee000000000eeeeeee000000000eeeeeee000000000eeeeeee000000000eee00000000000000000000000000000000
+eee00777777d00eeeee00777777d00eeeee00777777d00eeeee00777777d00eeeee00777777d00eeeee00777777d00ee00000000000000000000000000000000
+eee077777777d0eeeee077777777d0eeeee077777887d0eeeee078877887d0eeeee078877887d0eeeee077777777d0ee00000000000000000000000000000000
+eee077722777d0eeeee077887777d0eeeee077777887d0eeeee078877887d0eeeee078877887d0eeeee077877877d0ee00000000000000000000000000000000
+eee077288277d0eeeee077887777d0eeeee077788777d0eeeee077777777d0eeeee077788777d0eeeee077777777d0ee00000000000000000000000000000000
+eee077288277d0eeeee077777777d0eeeee077788777d0eeeee077777777d0eeeee077788777d0eeeee077877877d0ee00000000000000000000000000000000
+eee077722777d0eeeee077778877d0eeeee078877777d0eeeee078877887d0eeeee078877887d0eeeee077777777d0ee00000000000000000000000000000000
+eee077777777d0eeeee077778877d0eeeee078877777d0eeeee078877887d0eeeee078877887d0eeeee077877877d0ee00000000000000000000000000000000
+eee0d777777dd0eeeee0d777777dd0eeeee0d777777dd0eeeee0d777777dd0eeeee0d777777dd0eeeee0d777777dd0ee00000000000000000000000000000000
+eeee0ddddddd0eeeeeee0ddddddd0eeeeeee0ddddddd0eeeeeee0ddddddd0eeeeeee0ddddddd0eeeeeee0ddddddd0eee00000000000000000000000000000000
+eeeee0000000eeeeeeeee0000000eeeeeeeee0000000eeeeeeeee0000000eeeeeeeee0000000eeeeeeeee0000000eeee00000000000000000000000000000000
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000000000000
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000000000000
+00000020233333333333000000000000bbbbbbbbbbbbbbbb000000000000000000000000000000000000000000088000000000000dd000000ddddd00dd0000dd
+0000200333bbbbbbbbbb333330020000bbbbbbbbbbbbbbbb000000000000000000000000000000000000800000008000000880000dddd0000d888880dd8008dd
+0000003bbbbbbbbbbbbbbbbbb3000000bbbbbbbbbbbbbbbb000000000000000000000000000000000000d800000dd080ddddd80000008ddd0d808080880dd088
+000003bbbbbbbbbbbbbbbbbbbb330000bbbbbbbbbbbbbbbb0000000000000000000000000000000008888d00000880000088880000dd80dd0d88888000088000
+00003bbbbbbbbbbbbbbbbbbbbbbb3020bbbbbbb3bbbbbbbb000000000000000000000000000000000008d8000dddddd80dddddd00ddd88080d80808000000000
+0203bbbbbbbbbbbbbbbbbbbbbbbb3000bbbbbbb33bbbbbbb00000000000000000000000000000000000d8000d8d8dd88d888888d0dd888dd0d888880000dd000
+0003bbbbbbbbbbbbbbbbbbbbbbbb3000bbbbbb3ff3bbbbbb00000000000000000000000000000000000d0d000ddddd0888d8d8d80080d0800d88dd8000dddd00
+0003bbbbbbbbbbbbbbbbbbbbbbbb3200bbbbb3f22fbbbbbb00000000000000000000000000000000000000000000000008888880088888800d88dd8008888880
+0003bbbbbbbbbbbbbbbbbbbbbbbbb320003bbbbbbbbb300000000000000000000000000000000000000000000000dd0000000000000000dd0000000008800880
+0003bbbbbbbbbbbbbb3bbbbbbbbbb3f0003bbbbbbbbb320000000000000000000000000000000000000000000d00880d0dd08800ddddddd0ddddddd088000088
+003bbbbbbbbbbbbbb3b3bbbbbbbbb3f0003bbbbbbbbbb3000000000000000000000000000000000000800000d880dd00000ddd80dd008000d88888880d0880d0
+203bbbbbbbbbbbbbbbbbbbbbbbbbb3f0003bbbbbbbbbb3020000000000000000000000000000000000080d800d8888000008888000dd808dd8808808d00dd00d
+003bbbbbbbbbbbbbbbbbbbbbbbbbb3f0003bbbbbbbbbb3000000000000000000000000000000000000008d80888d8d800dddddd80ddd88d8d888888800000000
+003bbbbbbbbbbbbbbbbbbbbbbbbbb3f0023bbbbbbbbbb320000000000000000000000000000000000008d80008888888d888888d0dd88080d880880800888800
+003bbbbbbbbbbbbbbbbbbbbbbbbbb3f0233bbbbbbbbbb33200000000000000000000000000000000000d00d00000888dd8d8d8d8000d0880d888888808888880
+003bbbbbbbbbbbbbbbbbbbbbbbbbb3f033bbbbbbbbbbb3330000000000000000000000000000000000000000000000000888888000888800d88dddd80dddddd0
+003bbbbbbbbbbbbbbbbbbbbbbbbbb3f0000000000000000000000000000000000000000000000000000000000000dd0000000000000000000d00000000000000
+003bbbbbbbbbbbbbbbbbb3bbbbbbb320000000020000200000000000000000000000000000000000000000000d000d0000000000000000000ddd0d0000000000
+203bbbbbbbbbbbbbbbbb3b3bbbbb3f2000000000020000020000000000000000000000000000000000008d000000880d00000000000000000d80d80000000000
+003bbbbbbb3bbbbbbbbbbbbbbbbb3f000000000000000000000000000000000000000000000000000dddd8000000dd0000000000000000000d88800000000000
+0093bbbbb3b3bbbbbbbbbbbbbbbb3f00002200000000000000000000000000000000000000000000000d88000888888d00000000000000000d808dd000000000
+20f3bbbbbbbbbbbbbbbbbbbbbbbb3f00200002000000000000000000000000000000000000000000000080008d8d8d88000000000000000000d8888000000000
+0023bbbbbbbbbbbbbbbbbbbbbbbb3f00000000000000000000000000000000000000000000000000000808000888888d00000000000000000d88dd8000000000
+0203bbbbbbbbbbbbbbbbbbbbbbb3f200000000000000000000000000000000000000000000000000000000000000000000000000000000008d88dd8d00000000
+000933bbbbbbbbbbbbbbbbbbbb39f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000f993bbbbbbbbbbbbbbbbbbb392000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0002ff933333bbbbbbbbbb33339f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+020022f9999933333333339999f20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0020002fffff9999999999ffff200020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000000022222ffffffffff2222000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+02002000000022222222220000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+00200000022000000000000200200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+e00000000000eeeeeeee00000000000eeeeeeeeeeeeeeeeeeeeeee000000eeeeeeeeeee00eeeeeeeeeeeeee000eeeeee000000000000000900009999900a0000
+0077777777770eeeeee0077777777700eeee000000eeeeeeeee00077777d0eeeeeeeee0770eeeeeeeeeeee0ddd0eeeee00000000000909aa009999aa09000a90
+078877778877d0eeee077778877777d0eee0777777000eeee0077778777dd0eeeeeee077d70eeeeeeeeee0777770eeee000000000000aaaa09a9aaaa00009000
+078877778877dd0ee077777777777dd0ee0777778777700e00787777777d8d0eeeee07777770eeeeeeee077887770eee00000009090a9a9a099a9909a0000000
+077777777777ddd0077777777777ddd0e07877777777870007777778777dd8d0eee07777ddd70eeeeee07778877770ee0000a09a00a9a9a999a9979000900000
+077778877777dd800777777777778dd0078777778777777007787777777dddd0ee07777d88dd70eeee0d77777778870e0000099a09aa9a7799a970000a000000
+077778877777dd800788777788778dd0077777777777877007777778777d8dd0e07777dd88ddd70ee0dd7887887887d0000099a70aa9a7779aa0900009000000
+077777777777d8d0078877778877d8d00778777787777770077877777dd7d8d007777ddddddddd700ddd7887887777d00009aa779aaa97779aa9000000000000
+078877778877d8d0077777777777d8d007877dd777778770077777dddddd7dd00777d88d88ddddd00dddd777777777d000008000000800000000080000800000
+0788777788778dd0077778877777dd800777dddddd777770077dddddd8ddd770e077d88d88d88dd0e0dddd7788777d0e00008800000800000000080000800000
+0777777777778dd0077778877777dd80077dd88dddddd77007ddddd8dd8ddd70ee07ddddddd88d0eee0dddd78877d0ee00888180008180000000088000880000
+077777777777ddd0077777777777ddd007dddddddddddd70e0ddd8dd8ddddd00eee0ddd88dddd0eeeee0dddd777d0eee00881880008188000080088008888000
+e0dddddddddd7dd0078877778877dd0e00ddddd88ddddd0eee0ddd8dddd000eeeeee0dd88ddd0eeeeeee0dddddd0eeee08811880081181800080818008188000
+ee0dddd88dddd7d0078877778877d0eeee000dddddddd0eeeee0dddd000eeeeeeeeee0ddddd0eeeeeeeee0dd7d0eeeee81118818811188180888818081188000
+eee00ddddddddd000077777777770eeeeeeee000d88d0eeeeeee0000eeeeeeeeeeeeee0ddd0eeeeeeeeeee0dd0eeeeee81111118811111180818111881181880
+eeee00000000000ee00000000000eeeeeeeeeeee0000eeeeeeeeeeeeeeeeeeeeeeeeeee000eeeeeeeeeeeee00eeeeeee01111110011111108811811111811118
+00000000000000000000000bb0000000000000000000000000000000000000000000000eee200000000000000000000000000022002000000000000eeee00000
+0000000bbb00000000000033bbb000000000000bbb0000000000000bbb00000000000bbb22e000000000000eee000000000000202200000000000bbbeee00000
+00000333b0bb0000000003003bbb000000000333b0bb000000000333b0bb0000000bb111be20000000000bbbe0ee000000000bbb00200000000bbbbbbee00000
+000337703bb000000000370073b00000000337073bb00000000337703bb0000000011bbb1bb00000000bb770bee00000000bb000b0000000000bbbbbbbb00000
+0003000003b0000000003777703b00000003000003b000000003000003b0000000000111bb1e2000000b00000be00000000b0bbb00b0200000000bbbbbbee000
+00000300003bb0000000300003bbb00000000300003bb00000000300003bb000000000bbb1e2000000000b0000bee0000000b0000b020000000000bbbbee0000
+0000003003bb00000000b300033b00000000003003bb00000000003003bb00000000bb111bbee200000000b00bee0000000000bbb00002000000bbbbbbbeee00
+00003330033bbb0000033000003bbb0000003330033bbb0000003330033bbb0000bb1bbbbb1e20000000bbb00bbeee000000b00000b0200000bbbbbbbbbee000
+00033000003bb0000033000000033bb000033000003bb00000033000003bb000001bb11111bb1ee2000bb00000bee00000b00bbbbb00b00200bbbbbbbbbbbeee
+0033000000033bbb0330000000003b0b0033000000033bbb0033000000033bbb01b1bbbbbbb1be2e00bb0000000bbeee0b0b0000000b00200bbbbbbbbbb0beee
+0330000000003bbb03000000000003bb0330000000003bbb0330000000003bbb1b101111111001e20bb000000000beeeb0b0bbbbbbb00b02bbb0bbbbbbb00be0
+33000000000003b0033000000000033233000000000003b033000000000003b0b1b0bbbbbbbb0bb2bb00000000000be00b00000000000002bbb0bbbbbbbb0bb0
+23300000000033300233300000003320233000000000333023300000000033301b1b11111111bb101bb000000000bbb0b0b0bb0000bb00b0bbbbbbbbbbbbbbb0
+223333300033322000223330003332002233333000333220223333300033322001bbbbbbbbbbb10011bbbbb000bbb1100b0000bbbb000b0000bbbbbbbbbbbb00
+002223333333220000000233333220000022233333332200002223333333220000111bbbbbb1100000111bbbbbbb1100000bbb000000bb0000000bbbbbbbbb00
+000002222222200000000022222000000000022222222000000002222222200000000111111000000000011111101100000000bbbbbb00000000bbbbbbb0b000
+00000000999999999000000000000000000000000000000000000000000000000000000000000000000770000000077777777000770000007707700000000000
+00000009000000000900000000000000000000000000000000000000000000000000000000000000000770077777777007770000770000007700770000077770
+00000009000000000900000000000000000000000000000000000000000000000000000000000000000770000777000077700007770000007700770077777700
+00000090000000000090000000000044444444444444444444444000000000000000000000000000000770700077700777000077700000007700000000000000
+00000090000000000090000000000400000000000000000000000000000000000000000000000000070770770007777770000770077000007700777000000000
+00000900000000000009000000000409999999999999999999999000000000000000000000000000770770077007777770007000077077777777770000007770
+00000900000000000009000000004099999999999999999999999000000000000000000000000000700770070077700777000000777000077700000777777700
+00009000000000000000900000004099999999999999999999999000000000000000000000000000700770000770077007770007770000077707700000777000
+00009000000000000000900000040999999999999999999999999000000000000000000000000000000770007000077000000077700000777707770000770000
+00000900000000000009000000040999999999999999999999999000000000000000000000000000000770000000077000000777700007777700770000770000
+00000900000000000009000000409999999999999999999999999000000000000000000000000000000770000777777777707007700007707700077000770000
+00000090000000000090000000409999999999999999999999999000000000000000000000000000000770000000077000000007700077007700007000770000
+00000090000000000090000004099999999999999999999999999000000000000000000000000000000770000000077000000007700770007700000000770000
+00000009000000000900000004099999999999999999999999999000000000000000000000000000000770000000077000000007700700007700007007770000
+00000009000000000900000040999999999999999999999999999000000000000000000000000000000770007777777777770007700000007700000777770000
+00000000999999999000000040999999999999999999999999999000000000000000000000000000000770007777777777770007700000007700000077700000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770077777777777770000700000007707700077777700
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770077777777777770007700000007700770077777700
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770000777000007700007700000007700770000000000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770700077700077700077000000007700000000000000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000070770770007777777000777077077777777770000000000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000770770770077770777000770077077777777770777777700
+00000000000000000000000000000000000000000000000000000000000000000000000000000000770770070777000077700000777000077700000777777700
+00000000000000000000000000000000000000000000000000000000000000000000000000000000700770007700077000770007770000077707700000770000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770000000077000000777700000777707770000770000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770000777777777707777700007777700770000770000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770000777777777707707700007707700077000770000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770000000077000000007700077707700007000770000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770000000077000000007700777007700000000770000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770000000077000000007700770007700000000770000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770007777777777770007700000007700000077770000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000770007777777777770007700000007700000077700000
+__label__
+88888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888
+88888777777888eeeeee888eeeeee888eeeeee888eeeeee888eeeeee888888888888888888888888888ff8ff8888228822888222822888888822888888228888
+8888778887788ee88eee88ee888ee88ee888ee88ee8e8ee88ee888ee88888888888888888888888888ff888ff888222222888222822888882282888888222888
+888777878778eeee8eee8eeeee8ee8eeeee8ee8eee8e8ee8eee8eeee88888e88888888888888888888ff888ff888282282888222888888228882888888288888
+888777878778eeee8eee8eee888ee8eeee88ee8eee888ee8eee888ee8888eee8888888888888888888ff888ff888222222888888222888228882888822288888
+888777878778eeee8eee8eee8eeee8eeeee8ee8eeeee8ee8eeeee8ee88888e88888888888888888888ff888ff888822228888228222888882282888222288888
+888777888778eee888ee8eee888ee8eee888ee8eeeee8ee8eee888ee888888888888888888888888888ff8ff8888828828888228222888888822888222888888
+888777777778eeeeeeee8eeeeeeee8eeeeeeee8eeeeeeee8eeeeeeee888888888888888888888888888888888888888888888888888888888888888888888888
+11111e111e1e1e1e11111611111111e11e1e11111b1b1b111b11171116666666161111171e1e1e1e111116111171161616161616171111171e111e1e1e1e1111
+11111ee11e1e1ee111111666111111e11e1e11111bbb1b111b11171116666666166611171e1e1e1e111116661111161616661616171111171ee11e1e1e1e1111
+11111e111e1e1e1e11111116111111e11e1e11111b1b1b111b11171116666666111611171e1e1e1e111111161171161616111616171111171e111e1e1e1e1111
+11111e111ee11e1e1111166111111eee1e1e11111b1b1bbb1bbb117116666666166111711eee1ee1111116611111116616111666117111711eee1e1e1eee1111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111eee1eee11711616166616611171161616661661117111711111111111111111111111111111111111111111111111111111111111111111111111111111
+111111e11e1117111616161616161117161616161616171111171111111111111111111111111111111111111111111111111111111111111111111111111111
+111111e11ee117111616166616161117161616661616171111171111111111111111111111111111111111111111111111111111111111111111111111111111
+111111e11e1117111616161116161117161616111616171111171111111111111111111111111111111111111111111111111111111111111111111111111111
+11111eee1e1111711166161116661171116616111666117111711111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1eee1ee11ee111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1e111e1e1e1e11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1ee11e1e1e1e11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1e111e1e1e1e11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1eee1e1e1eee11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1eee1e1e1ee111ee1eee1eee11ee1ee1111111111661166616661616117111711111111111111111111111111111111111111111111111111111111111111111
+1e111e1e1e1e1e1111e111e11e1e1e1e111111111616161616161616171111171111111111111111111111111111111111111111111111111111111111111111
+1ee11e1e1e1e1e1111e111e11e1e1e1e111111111616166116661616171111171111111111111111111111111111111111111111111111111111111111111111
+1e111e1e1e1e1e1111e111e11e1e1e1e111111111616161616161666171111171111111111111111111111111111111111111111111111111111111111111111
+1e1111ee1e1e11ee11e11eee1ee11e1e111116661666161616161666117111711111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+111111bb1b1111bb11711cc111711111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111b111b111b11171111c111171111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111b111b111bbb171111c111171111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111b111b11111b171111c111171111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+111111bb1bbb1bb111711ccc11711111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111666116611111166166616661661117111711111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111616161111111611161611611616171111171111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111661161111111611166111611616171111171111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111616161611111616161611611616171111171111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111666166616661666161616661666117111711111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111666161616611166116616661166166611661171117111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111616161616161611161616161611161616111711111711111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111661161616161611161616611666166116111711111711111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111616161616161611161616161116161616161711111711111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111616116616161166166116161661166616661171117111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111666116611111666166616611666166611711171111111111d1d1ddd1ddd1d1d11111ddd11dd11dd11dd1ddd11dd11111ddd11dd1ddd11111ddd1d111ddd
+11111616161111111616161616161616161617111117111111111d1d11d111d11d1d11111d1d1d111d111d1d1d1d1d1111111d111d1d1d1d11111d1d1d1111d1
+111116611611111116611666161616661661171111171ddd1ddd1d1d11d111d11ddd11111dd11d111d111d1d1dd11ddd11111dd11d1d1dd111111dd11d1111d1
+11111616161611111616161616161616161617111117111111111ddd11d111d11d1d11111d1d1d1d1d111d1d1d1d111d11111d111d1d1d1d11111d1d1d1111d1
+11111666166616661616161616661616161611711171111111111ddd1ddd11d11d1d11111ddd1ddd11dd1dd11d1d1dd111111d111dd11d1d11111ddd1ddd1ddd
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111616166611111661166611661666166611661166161111711171111111111111111111111111111111111111111111111111111111111111111111111111
+11111616116111111616116116111611161616161616161117111117111111111111111111111111111111111111111111111111111111111111111111111111
+11111616116111111616116116111661166616161616161117111117111111111111111111111111111111111111111111111111111111111111111111111111
+11111616116111111616116116111611161116161616161117111117111111111111111111111111111111111111111111111111111111111111111111111111
+11111166166616661666166611661666161116611661166611711171111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111611166616661666161111711c1c1c1c1ccc1ccc1ccc1c1c1ccc11cc1c1c11111ccc1c1c1ccc11cc1ccc11111cc11c1c11111ccc11111cc1117111111111
+11111611161616161611161117111c1c1c1c1c1c11c111c11c1c11c11c111c1c1c1c1c1c1c1c1c1c1c111c11111111c11c1c1111111c111111c1111711111111
+111116111666166116611611171111111cc11ccc11c111c11c1c11c11ccc1c1c11111ccc1ccc1ccc1ccc1cc11ccc11c1111111111ccc111111c1111711111111
+111116111616161616111611171111111c1c1c1c11c111c11c1c11c1111c1c1c1c1c1c111c1c1c1c111c1c11111111c1111111711c11117111c1111711111111
+111116661616166616661666117111111c1c1c1c1ccc1cc111cc11c11cc111cc11111c111c1c1c1c1cc11ccc11111ccc111117111ccc17111ccc117111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111d1d1ddd111111111111111111111dd111111d111ddd1dd11d1d11111ddd1d1d111111111111111111111111111111111111111111111111
+11111111111111111d1d1d1d1d1d11dd11dd1ddd111111d111111d1111d11d1d1d1d11111d1d1d1d111111111111111111111111111111111111111111111111
+11111ddd1ddd111111111ddd1d1d1d1d1d111dd1111111d111111d1111d11d1d1dd111111ddd1111111111111111111111111111111111111111111111111111
+11111111111111d111111d111ddd1ddd111d1d11111111d111111d1111d11d1d1d1d11111d1d1111111111111111111111111111111111111111111111111111
+1111111111111d1111111d111d1d1d1d1dd111dd11111ddd11111ddd1ddd1d1d1d1d11111d1d1111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+111116661666166616611666116611711c1c11cc111111111111111111111111111111111111111111111ccc111111111111111111111c1c11111ccc11111cc1
+111116161616116116161161161617111c1c1c111c1c11cc11cc11cc1ccc11111c1c11cc1c1c1cc11111111c11111cc11ccc11cc1ccc1c1c11111c1c111111c1
+1111166616611161161611611616171111111c111c1c1c1c1c1c1c111cc111111ccc1c1c1c1c1c1c111111cc11111c1c11c11c111cc1111111111c1c111111c1
+1111161116161161161611611616171111111c111ccc1c1c1c1c111c1c111111111c1c1c1c1c1cc11111111c11111c1c11c11c111c11111111711c1c117111c1
+11111611161616661616116116611171111111cc1c1c1cc11cc11cc111cc11111cc11cc111cc1c1c11111ccc11111cc11ccc11cc11cc111117111ccc17111ccc
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111eee1eee11711661166616161171166116661616117111711111111111111111111111111111111111111111111111111111111111111111111111111111
+111111e11e1117111616161616161117161616161616171111171111111111111111111111111111111111111111111111111111111111111111111111111111
+111111e11ee117111616166116161117161616611616171111171111111111111111111111111111111111111111111111111111111111111111111111111111
+111111e11e1117111616161616661117161616161666171111171111111111111111111111111111111111111111111111111111111111111111111111111111
+11111eee1e1111711666161616661171166616161666117111711111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1111111111111ddd11dd1ddd111111dd11111ddd1dd111111ddd1d111d1111d11111d11111dd11d11dd111dd111111dd11111dd11ddd1d1d11d111d11ddd1dd1
+1111111111111d111d1d1d1d11111d11111111d11d1d11111d1d1d111d111d11111ddd111d11111d1d1d1d1d11111d1111d11d1d1d1d1d1d1d11111d1d111d1d
+1ddd1ddd11111dd11d1d1dd111111ddd111111d11d1d11111ddd1d111d111d1111ddddd11ddd111d1d1d1d1d11111ddd11111d1d1dd11d1d1d11111d1dd11d1d
+1111111111111d111d1d1d1d1111111d111111d11d1d11111d1d1d111d111d11111ddd11111d111d1d1d1d1d1111111d11d11d1d1d1d1ddd1d11111d1d111d1d
+1111111111111d111dd11d1d11111dd111111ddd1d1d11111d1d1ddd1ddd11d11111d1111dd111d11ddd1dd111111dd111111ddd1d1d1ddd11d111d11ddd1d1d
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1111111111111ddd11dd1ddd111111dd11111ddd1dd111111ddd1d111d1111d11ddd1ddd1dd11ddd1d1111dd11d11dd111dd111111dd11111dd11ddd1d1d11d1
+1111111111111d111d1d1d1d11111d11111111d11d1d11111d1d1d111d111d111d1d1d1d1d1d1d111d111d11111d1d1d1d1d11111d1111d11d1d1d1d1d1d1d11
+1ddd1ddd11111dd11d1d1dd111111ddd111111d11d1d11111ddd1d111d111d111ddd1ddd1d1d1dd11d111ddd111d1d1d1d1d11111ddd11111d1d1dd11d1d1d11
+1111111111111d111d1d1d1d1111111d111111d11d1d11111d1d1d111d111d111d111d1d1d1d1d111d11111d111d1d1d1d1d1111111d11d11d1d1d1d1ddd1d11
+1111111111111d111dd11d1d11111dd111111ddd1d1d11111d1d1ddd1ddd11d11d111d1d1d1d1ddd1ddd1dd111d11ddd1dd111111dd111111ddd1d1d1ddd11d1
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111eee11ee1eee1111116611111eee1ee111111bbb1b111b11117116666666116611711ee111ee111111661111166116661616117111711eee1ee11ee11111
+11111e111e1e1e1e11111611111111e11e1e11111b1b1b111b11171116666666161111171e1e1e1e111116111171161616161616171111171e111e1e1e1e1111
+11111ee11e1e1ee111111666111111e11e1e11111bbb1b111b11171116666666166611171e1e1e1e111116661111161616611616171111171ee11e1e1e1e1111
+11111e111e1e1e1e11111116111111e11e1e11111b1b1b111b11171116666666111611171e1e1e1e111111161171161616161666171111171e111e1e1e1e1111
+11111e111ee11e1e1111166111111eee1e1e11111b1b1bbb1bbb117116666666166111711eee1ee1111116611111166616161666117111711eee1e1e1eee1111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111666161616611166116616661166117111711111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111616161616161611161616161611171111171111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111661161616161611161616611666171111171111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111616161616161611161616161116171111171111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111616116616161166166116161661117111711111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111bbb1bbb1b1111711cc11ccc11111cc11ccc1ccc11111cc11171111111111111111111111111111111111111111111111111111111111111111111111111
+11111b1b1b1b1b11171111c11c11111111c1111c1c1c111111c11117111111111111111111111111111111111111111111111111111111111111111111111111
+11111bbb1bbb1b11171111c11ccc111111c11ccc1ccc111111c11117111111111111111111111111111111111111111111111111111111111111111111111111
+11111b111b1b1b11171111c1111c117111c11c111c1c117111c11117111111111111111111111111111111111111111111111111111111111111111111111111
+11111b111b1b1bbb11711ccc1ccc17111ccc1ccc1ccc17111ccc1171111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1eee1ee11ee111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1e111e1e1e1e11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1ee11e1e1e1e11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1e111e1e1e1e11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1eee1e1e1eee11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+88888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888
+82888222822882228888822282228882822882828228888888888888888888888888888888888888888882228222822282288882822282288222822288866688
+82888828828282888888888282828828882882828828888888888888888888888888888888888888888888828282888288288828828288288282888288888888
+82888828828282288888888282228828882882228828888888888888888888888888888888888888888882228222822288288828822288288222822288822288
+82888828828282888888888282828828882888828828888888888888888888888888888888888888888882888282828888288828828288288882828888888888
+82228222828282228888888282228288822288828222888888888888888888888888888888888888888882228222822282228288822282228882822288822288
+88888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888
+
+__gff__
+0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff000000000000000000000000ffffff00000000000000000000000000ffffffff0000000000
+__sfx__
+010100000f55000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000100000f520210100e510270100d5201d0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
